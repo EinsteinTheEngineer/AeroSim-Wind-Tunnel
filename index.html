@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title> AeroSim - 3D CAD wind tunnel</title>
+        
+        <link rel="stylesheet" href="./style.css">
+
+        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+        <script defer src="./main.js"></script>
+    </head>
+    <body>
+        <main id="app-container">
+            <!-- 3D CAD wind tunnel will be rendered here -->
+            <div id="canvas-container" aria-label="3D CAD wind tunnel">
+                <div id="loading-overlay" class="hidden" role="status" aria-live="polite">
+                    <div class="spinner"></div>
+                    <p id="loading-text"> Initializing...</p>
+                </div>
+                
+                <div id="viewport-overlay">
+                    <div class="legend-item">
+                        <span class="dot" style="background: #ef4444;"></span>
+                        <span> Stagnation / High Pressure</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="dot" style="background: #38bdf8;"></span>
+                        <span>High Speed stream</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="dot" style="background: #10b981;"></span>
+                        <span>Wake Vortex / Lift</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="dot" style="background: #f69e0b;"></span>
+                        <span>Drag Vector</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="dot" style="background: #c084fc";></span>
+                        <span>Roll Torque (X-Axis)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <aside id="siderbar" aria-label="Simulation Controls">
+                <header class="header">
+                    <h1>AeroSim</h1>
+                    <span class="status-indicator">&#9697; MESH CFD</span>
+                </header>
+
+                
+        </main>
+    </body>
+</html>
