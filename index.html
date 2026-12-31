@@ -52,6 +52,48 @@
                     <span class="status-indicator">&#9697; MESH CFD</span>
                 </header>
 
+                <!-- CAD MODEL SELECTION -->
+                <section class="section">
+                    <div class="control">
+                        <label for="cad-preset">CAD MODEL</label>
+                        <select id="cad-preset">
+                            <option value="aifoil"> Symmetric Airfoil</option>
+                            <option value="asymmetric_wing"> Asymmetric Wing + high Roll</option>
+                            <option value="rocket">Rocket</option>
+                            <option value="sphere">Sphere</option>
+                        </select>
+                    </div>
+
+                    <div class="file-box">
+                        <input type="file" id="file-input" accept=".stl,.obj" hidden>
+                        <button type="button" class="btn-file" onclick="document.getElementById('file-input').click()">
+                            Import CAD File (.stl, .obj)
+                        </button>
+                    </div>
+
+                    <div class="cad-stats">
+                        <div>Planform Area (S): <strong id="mesh-s">0.00 m&sup2;</strong></div>
+                        <div>Frontal Area (A): <strong id="mesh-a">0.00 m&sup2;</strong></div>
+                        <!--THIS IS USED FOR THE MESH SINCE IN A CFD SIM THEY CAN JUST ASSUME THE OBJECT IS ONE THING, THEY SPLIT IT UP INTO TRIANGLES -->
+                        <div>Triangles Analyzed: <strong id="mesh-tris">0</strong></div>
+                    </div>
+                </section>
+                
+                <section class="section">
+                    <div class="control">
+                        <label class="lbl" for="slider-speed">
+                            <span>Flow Velocity (V/U)</span>
+                            <span id="val-speed">30 m/s</span>
+                        </label>
+                        <input type="range" id="slider-speed" min="1" max="160" step="1" value="30">
+                    </div>
+
+                    <div class="control">
+                        <label class="lbl" for="slider-aoa">
+                            <span> Angle of Attack (&alpha;)</span>
+                            <span id="val-bank"> 0.00&deg;</span>
+                        </label>
+                    </div>
                 
         </main>
     </body>
