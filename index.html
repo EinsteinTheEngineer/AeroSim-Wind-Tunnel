@@ -21,7 +21,7 @@
                     <div class="spinner"></div>
                     <p id="loading-text"> Initializing...</p>
                 </div>
-                
+                <!--REMEMBER TO CHANGE THE COLORS-->
                 <div id="viewport-overlay">
                     <div class="legend-item">
                         <span class="dot" style="background: #ef4444;"></span>
@@ -74,7 +74,7 @@
                     <div class="cad-stats">
                         <div>Planform Area (S): <strong id="mesh-s">0.00 m&sup2;</strong></div>
                         <div>Frontal Area (A): <strong id="mesh-a">0.00 m&sup2;</strong></div>
-                        <!--THIS IS USED FOR THE MESH SINCE IN A CFD SIM THEY CAN JUST ASSUME THE OBJECT IS ONE THING, THEY SPLIT IT UP INTO TRIANGLES -->
+                        <!--THIS IS USED FOR THE MESH SINCE IN A CFD SIM THEY CAN JUST ASSUME THE OBJECT IS ONE THING, THEY SPLIT IT UP INTO TRIANGLES helps it get a better values for lift and drag-->
                         <div>Triangles Analyzed: <strong id="mesh-tris">0</strong></div>
                     </div>
                 </section>
@@ -91,9 +91,69 @@
                     <div class="control">
                         <label class="lbl" for="slider-aoa">
                             <span> Angle of Attack (&alpha;)</span>
-                            <span id="val-bank"> 0.00&deg;</span>
+                            <span id="val-aoa"> 0.00&deg;</span>
                         </label>
+                        <input type="range" id="slider-aoa" min="-15" max="25" step="0.5" value="5">
                     </div>
+                    
+                    <div class="control">
+                        <label class="lbl" for="slider-bank">
+                            <span>Bank / Roll Angle (&phi;)</span>
+                            <span id="val-bank">0.00&deg;</span>
+                        </label>
+                        <input type="range" id="slider-bank" min="-30" max="30" step="1" value="0">
+                    </div>
+                    <div class="control">
+                        <label for="fluid-preset">Fluid Medium</label>
+                        <select id="fluid-preset">
+                            <option value="air_sea">Air at Sea</option>
+                            <option value="air_high">Air at high altitude</option>
+                            <option value="water">Fresh water</option>
+                            <option value="oil">Viscous oil</option>
+                        </select>
+                    </div>
+                    <div class="control">
+                        <label class="lbl" for="slider-viscosity">
+                            <span>Dynamic Viscosity (&mu;)</span>
+                            <span id="val-viscosity">1.81e-5 Pa&middot;s</span>
+                        </label>
+                        <input type="range" id="slider-viscosity" min="0.00001" max="0.0005" step="0.00001" value="0.0000181">
+                    </div>
+                    <div class="control">
+                        <label class="lbl" for="slider-density">
+                            <span>Fluid Density (&rho;)</span>
+                            <span id="val-density">1.225 kg/m&sup3;</span>
+                        </label>
+                        <input type="range" id="slider-density" min="0.1" max="1000" step="0.1" value="1.225">
+                    </div>
+                </section>
+
+
+                <section class="section">
+                    <div class="metrics">
+                        <div class="card">
+                            <div class="t">Lift Force (F<sub>L</sub>)</div>
+                            <div class="v" id="res-lift">0.00 N</div>  
+                        </div>
+                        <div class="card">
+                            <div class="t">Drag Force (F<sub>D</sub>)</div>
+                            <div class="v" id="res-drag">0.00 N</div>  
+                        </div>
+                        <div class="card">
+                            <div class="t">Lift Coefficient (C<sub>L</sub>)</div>
+                            <div class="v" id="res-cl">0.000</div>  
+                        </div>          
+                        <div class="card">
+                            <div class="t">Drag Coefficient (C<sub>D</sub>)</div>
+                            <div class="v" id="res-cd">0.000</div>  
+                        </div>         
+                        <div class="card">
+                            <div class="t">Moment (M)</div>
+                            <div class="v" id="res-moment">0.00 N&middot;m</div>  
+                        </div>                    
+                    </div>
+
+                </section>
                 
         </main>
     </body>
