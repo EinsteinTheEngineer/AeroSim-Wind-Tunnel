@@ -1,160 +1,170 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title> AeroSim - 3D CAD wind tunnel</title>
-        
-        <link rel="stylesheet" href="./style.css">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroSim — 3D CAD Wind Tunnel</title>
 
-        <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-        <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-        <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
-        <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
-        <script defer src="./main.js"></script>
-    </head>
-    <body>
-        <main id="app-container">
-            <!-- 3D CAD wind tunnel will be rendered here -->
-            <div id="canvas-container" aria-label="3D CAD wind tunnel">
-                <div id="loading-overlay" class="hidden" role="status" aria-live="polite">
-                    <div class="spinner"></div>
-                    <p id="loading-text"> Initializing...</p>
-                </div>
-                <!--REMEMBER TO CHANGE THE COLORS-->
-                <div id="viewport-overlay">
-                    <div class="legend-item">
-                        <span class="dot" style="background: #ef4444;"></span>
-                        <span> Stagnation / High Pressure</span>
-                    </div>
-                    <div class="legend-item">
-                        <span class="dot" style="background: #38bdf8;"></span>
-                        <span>High Speed stream</span>
-                    </div>
-                    <div class="legend-item">
-                        <span class="dot" style="background: #10b981;"></span>
-                        <span>Wake Vortex / Lift</span>
-                    </div>
-                    <div class="legend-item">
-                        <span class="dot" style="background: #f69e0b;"></span>
-                        <span>Drag Vector</span>
-                    </div>
-                    <div class="legend-item">
-                        <span class="dot" style="background: #c084fc";></span>
-                        <span>Roll Torque (X-Axis)</span>
-                    </div>
-                </div>
-            </div>
-            
-            <aside id="siderbar" aria-label="Simulation Controls">
-                <header class="header">
-                    <h1>AeroSim</h1>
-                    <span class="status-indicator">&#9697; MESH CFD</span>
-                </header>
+  <link rel="stylesheet" href="./style.css">
 
-                <!-- CAD MODEL SELECTION -->
-                <section class="section">
-                    <div class="control">
-                        <label for="cad-preset">CAD MODEL</label>
-                        <select id="cad-preset">
-                            <option value="aifoil"> Symmetric Airfoil</option>
-                            <option value="asymmetric_wing"> Asymmetric Wing + high Roll</option>
-                            <option value="rocket">Rocket</option>
-                            <option value="sphere">Sphere</option>
-                        </select>
-                    </div>
+  <!-- Three.js and CAD loaders -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
 
-                    <div class="file-box">
-                        <input type="file" id="file-input" accept=".stl,.obj" hidden>
-                        <button type="button" class="btn-file" onclick="document.getElementById('file-input').click()">
-                            Import CAD File (.stl, .obj)
-                        </button>
-                    </div>
+  <main id="app-container">
+    <!-- 3D Wind Tunnel Viewport -->
+    <div id="canvas-container" aria-label="3D wind tunnel simulation viewport">
+      <div id="loading-overlay" class="hidden" role="status" aria-live="polite">
+        <div class="spinner"></div>
+        <p id="loading-text">Integrating 3D mesh triangles...</p>
+      </div>
 
-                    <div class="cad-stats">
-                        <div>Planform Area (S): <strong id="mesh-s">0.00 m&sup2;</strong></div>
-                        <div>Frontal Area (A): <strong id="mesh-a">0.00 m&sup2;</strong></div>
-                        <!--THIS IS USED FOR THE MESH SINCE IN A CFD SIM THEY CAN JUST ASSUME THE OBJECT IS ONE THING, THEY SPLIT IT UP INTO TRIANGLES helps it get a better values for lift and drag-->
-                        <div>Triangles Analyzed: <strong id="mesh-tris">0</strong></div>
-                    </div>
-                </section>
-                
-                <section class="section">
-                    <div class="control">
-                        <label class="lbl" for="slider-speed">
-                            <span>Flow Velocity (V/U)</span>
-                            <span id="val-speed">30 m/s</span>
-                        </label>
-                        <input type="range" id="slider-speed" min="1" max="160" step="1" value="30">
-                    </div>
+      <div id="viewport-overlay">
+        <div class="legend-item">
+          <span class="dot" style="background: #ef4444;"></span>
+          <span>Stagnation / High Pressure</span>
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background: #38bdf8;"></span>
+          <span>High-Speed Stream</span>
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background: #10b981;"></span>
+          <span>Wake Vortex / Lift</span>
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background: #f59e0b;"></span>
+          <span>Drag Vector</span>
+        </div>
 
-                    <div class="control">
-                        <label class="lbl" for="slider-aoa">
-                            <span> Angle of Attack (&alpha;)</span>
-                            <span id="val-aoa"> 0.00&deg;</span>
-                        </label>
-                        <input type="range" id="slider-aoa" min="-15" max="25" step="0.5" value="5">
-                    </div>
-                    
-                    <div class="control">
-                        <label class="lbl" for="slider-bank">
-                            <span>Bank / Roll Angle (&phi;)</span>
-                            <span id="val-bank">0.00&deg;</span>
-                        </label>
-                        <input type="range" id="slider-bank" min="-30" max="30" step="1" value="0">
-                    </div>
-                    <div class="control">
-                        <label for="fluid-preset">Fluid Medium</label>
-                        <select id="fluid-preset">
-                            <option value="air_sea">Air at Sea</option>
-                            <option value="air_high">Air at high altitude</option>
-                            <option value="water">Fresh water</option>
-                            <option value="oil">Viscous oil</option>
-                        </select>
-                    </div>
-                    <div class="control">
-                        <label class="lbl" for="slider-viscosity">
-                            <span>Dynamic Viscosity (&mu;)</span>
-                            <span id="val-viscosity">1.81e-5 Pa&middot;s</span>
-                        </label>
-                        <input type="range" id="slider-viscosity" min="0.00001" max="0.0005" step="0.00001" value="0.0000181">
-                    </div>
-                    <div class="control">
-                        <label class="lbl" for="slider-density">
-                            <span>Fluid Density (&rho;)</span>
-                            <span id="val-density">1.225 kg/m&sup3;</span>
-                        </label>
-                        <input type="range" id="slider-density" min="0.1" max="1000" step="0.1" value="1.225">
-                    </div>
-                </section>
+        <div class="legend-item">
+          <span class="dot" style="background: #c084fc;"></span>
+          <span>Roll Torque (X-Axis)</span>
+        </div>
+      </div>
+    </div>
 
+    <!-- Controls & Telemetry Sidebar -->
+    <aside id="sidebar" aria-label="Simulation controls and telemetry">
+      <header class="header">
+        <h1>AeroSim</h1>
+        <span class="status-indicator">&#9679; MESH CFD</span>
+      </header>
 
-                <section class="section">
-                    <div class="metrics">
-                        <div class="card">
-                            <div class="t">Lift Force (F<sub>L</sub>)</div>
-                            <div class="v" id="res-lift">0.00 N</div>  
-                        </div>
-                        <div class="card">
-                            <div class="t">Drag Force (F<sub>D</sub>)</div>
-                            <div class="v" id="res-drag">0.00 N</div>  
-                        </div>
-                        <div class="card">
-                            <div class="t">Lift Coefficient (C<sub>L</sub>)</div>
-                            <div class="v" id="res-cl">0.000</div>  
-                        </div>          
-                        <div class="card">
-                            <div class="t">Drag Coefficient (C<sub>D</sub>)</div>
-                            <div class="v" id="res-cd">0.000</div>  
-                        </div>         
-                        <div class="card">
-                            <div class="t">Moment (M)</div>
-                            <div class="v" id="res-moment">0.00 N&middot;m</div>  
-                        </div>                    
-                    </div>
+      <!-- CAD Model Selection -->
+      <section class="section">
+        <div class="control">
+          <label for="cad-preset">CAD Model</label>
+          <select id="cad-preset">
+            <option value="airfoil">Symmetric Airfoil Wing</option>
+            <option value="asymmetric_wing">Asymmetric Test Wing (High Roll)</option>
+            <option value="car">Aerodynamic Car</option>
+            <option value="rocket">Supersonic Rocket</option>
+            <option value="sphere">Sphere</option>
+          </select>
+        </div>
 
-                </section>
-                
-        </main>
-    </body>
+        <div class="file-box">
+          <input type="file" id="file-input" accept=".stl,.obj" hidden>
+          <button type="button" class="btn-file" onclick="document.getElementById('file-input').click()">
+            Import Custom .STL / .OBJ
+          </button>
+        </div>
+
+        <div class="cad-stats">
+          <div>Planform Area (S): <strong id="mesh-s">0.00 m&sup2;</strong></div>
+          <div>Frontal Area (A): <strong id="mesh-a">0.00 m&sup2;</strong></div>
+          <div>Triangles Analyzed: <strong id="mesh-tris">0</strong></div>
+        </div>
+      </section>
+
+      <!-- Fluid & Attitude Settings -->
+      <section class="section">
+        <div class="control">
+          <label class="lbl" for="slider-speed">
+            <span>Flow Velocity (V / u)</span>
+            <span id="val-speed">30 m/s</span>
+          </label>
+          <input type="range" id="slider-speed" min="1" max="150" step="1" value="30">
+        </div>
+
+        <div class="control">
+          <label class="lbl" for="slider-aoa">
+            <span>Angle of Attack (&alpha;)</span>
+            <span id="val-aoa">5.0&deg;</span>
+          </label>
+          <input type="range" id="slider-aoa" min="-15" max="25" step="0.5" value="5">
+        </div>
+
+        <div class="control">
+          <label class="lbl" for="slider-bank">
+            <span>Bank / Roll Angle (&phi;)</span>
+            <span id="val-bank">0.0&deg;</span>
+          </label>
+          <input type="range" id="slider-bank" min="-30" max="30" step="1" value="0">
+        </div>
+
+        <div class="control">
+          <label for="fluid-preset">Fluid Medium</label>
+          <select id="fluid-preset">
+            <option value="air_sea">Air at sea</option>
+            <option value="air_high">Air at high altitude</option>
+            <option value="water">Fresh Water</option>
+            <option value="oil">Heavy Viscous Oil</option>
+          </select>
+        </div>
+
+        <div class="control">
+          <label class="lbl" for="slider-viscosity">
+            <span>Dynamic Viscosity (&mu;)</span>
+            <span id="val-viscosity">1.81e-5 Pa&middot;s</span>
+          </label>
+          <input type="range" id="slider-viscosity" min="0.00001" max="0.0005" step="0.00001" value="0.0000181">
+        </div>
+
+        <div class="control">
+          <label class="lbl" for="slider-density">
+            <span>Fluid Density (&rho;)</span>
+            <span id="val-density">1.225 kg/m&sup3;</span>
+          </label> 
+          <input type="range" id="slider-density" min="0.1" max="1000" step="0.1" value="1.225">
+        </div>
+      </section>
+
+      <!-- Live Telemetry -->
+      <section class="section">
+        <div class="metrics">
+          <div class="card">
+            <div class="t">Lift Force (L)</div>
+            <div class="v" id="res-lift">0.00 N</div>
+          </div>
+          <div class="card">
+            <div class="t">Drag Force (F<sub>d</sub>)</div>
+            <div class="v" id="res-drag">0.00 N</div>
+          </div>
+          <div class="card">
+            <div class="t">Lift Coeff (C<sub>L</sub>)</div>
+            <div class="v" id="res-cl">0.000</div>
+          </div>
+          <div class="card">
+            <div class="t">Drag Coeff (C<sub>d</sub>)</div>
+            <div class="v" id="res-cd">0.000</div>
+          </div>
+          <div class="card full-width">
+            <div class="t">Roll Torque &amp; Tendency (M<sub>x</sub>)</div>
+            <div class="v roll-val" id="res-roll">0.00 N&middot;m (Balanced)</div>
+          </div>
+        </div>
+
+        <div class="regime" id="regime-badge">LAMINAR FLOW</div>
+      </section>
+    </aside>
+  </main>
+
+</body>
 </html>
